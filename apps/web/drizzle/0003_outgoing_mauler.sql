@@ -1,0 +1,2 @@
+CREATE TYPE "public"."weigh_in_frequency" AS ENUM('daily', 'weekly', 'none');--> statement-breakpoint
+ALTER TABLE "profiles" ADD COLUMN "weigh_in_frequency" "weigh_in_frequency" DEFAULT 'daily' NOT NULL;

@@ -23,3 +23,9 @@
 | 2026-12-08 | Member-facing writes go through /api/v1 (accept invite, reset password); admin uses Server Actions | The phone app needs the API; the admin is web-only |
 | 2026-12-08 | Membership checked on every member screen (layout) and API call; revoking works on the next request | No stale access, no cache to clear |
 | 2026-12-08 | Payments recorded by hand (amount, GCash/Maya/cash, reference) and add 30 days | Real revenue numbers now; PayMongo rows slot into the same table later |
+| 2026-12-08 | Targets: Mifflin–St Jeor × activity from training days; +300 kcal to gain, −400 to lose; protein 2 g/kg (2.2 when losing); water 35 ml/kg | Standard, explainable formulas; shown with the "why" in onboarding |
+| 2026-12-08 | Targets are calculated on the server from the stats (the browser's preview uses the same shared function) | The saved numbers can't be tampered with, and preview always matches |
+| 2026-12-08 | Streaks computed from a daily_activity table (one row per member per active day), not stored as a counter | Can't drift out of sync; editing past days just works |
+| 2026-12-08 | Logs belong to the member's local date (timezone saved at onboarding); logging allowed up to 7 days back | 11 pm in Manila is still today; forgot-to-log fixes without rewriting history |
+| 2026-12-08 | Weights stored as numeric, converted with Number() in services | Exact decimals (73.3 stays 73.3) |
+| 2026-12-08 | Members choose how often to weigh in (every morning / weekly / no scale); the app only asks that often | Not everyone owns a scale; daily nagging would feel like failing |

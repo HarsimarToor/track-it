@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { APP } from "@track-it/shared";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { LogWeightForm } from "@/components/today/log-weight-form";
 import { formatDate } from "@/lib/dates";
 import { requireMember } from "@/lib/session";
+import { getProfile } from "@/server/services/tracking.service";
 
 export const metadata: Metadata = { title: "Settings" };
 
+const frequencyLabel = { daily: "every morning", weekly: "once a week", none: "no scale" } as const;
+
 export default async function SettingsPage() {
   const { user, membership, status } = await requireMember();
+  const profile = await getProfile(user.id);
 
   let membershipText = "Admin: full access";
   if (membership) {
@@ -29,6 +34,31 @@ export default async function SettingsPage() {
         <p className="mt-1 font-bold">{user.name}</p>
         <p className="text-soft">{user.email}</p>
       </section>
+
+      {profile && (
+        <section className="mt-4 rounded-3xl border border-edge bg-panel p-5">
+          <p className="text-sm text-soft">Daily targets</p>
+          <p className="mt-1 font-bold">
+            {profile.kcalTarget.toLocaleString("en-PH")} kcal · {profile.proteinTargetG} g protein ·{" "}
+            {(profile.waterGoalMl / 1000).toFixed(1)} L water
+          </p>
+          <p className="mt-3 text-sm text-soft">
+            Weigh-ins:{" "}
+            <span className="font-semibold text-chalk">{frequencyLabel[profile.weighInFrequency]}</span>
+          </p>
+          <Link href="/onboarding" className="mt-2 inline-block text-sm font-semibold text-flame underline">
+            Update my stats, targets and weigh-ins
+          </Link>
+        </section>
+      )}
+
+      {profile?.weighInFrequency === "none" && (
+        <section className="mt-4 rounded-3xl border border-edge bg-panel p-5">
+          <p className="font-bold">Log a weight</p>
+          <p className="text-sm text-soft">Found a scale, at the gym or at home? Save today&apos;s weight here.</p>
+          <LogWeightForm />
+        </section>
+      )}
 
       <section className="mt-4 rounded-3xl border border-edge bg-panel p-5">
         <p className="text-sm text-soft">Membership</p>

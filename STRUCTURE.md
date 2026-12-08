@@ -7,18 +7,18 @@ track-it/
 │  │  ├─ src/app/             Pages; every folder is a URL
 │  │  │  ├─ page.tsx          Landing page "/"
 │  │  │  ├─ (auth)/           sign-in/, join/[token]/ (invite), reset/[token]/
-│  │  │  ├─ (app)/            Member screens + tab bar: today/, settings/ (membership checked)
+│  │  │  ├─ (app)/            Member screens + tab bar: today/, onboarding/, settings/
 │  │  │  ├─ renew/            Shown when a membership has ended or was revoked
 │  │  │  ├─ admin/            Only you: members, invite, members/[id], actions.ts
 │  │  │  ├─ api/auth/         Better Auth (sign in, sign out, session)
-│  │  │  ├─ api/v1/           me, invites/accept, password-reset
+│  │  │  ├─ api/v1/           me, profile, days/[date], water-logs, weigh-ins, invites/accept, password-reset
 │  │  │  ├─ layout.tsx        Font, theme, <html>
 │  │  │  ├─ manifest.ts       PWA: "Add to Home Screen"
 │  │  │  └─ icon.svg, robots.ts, not-found.tsx
 │  │  ├─ src/components/      UI pieces: ring, auth/, layout/, admin/
 │  │  ├─ src/lib/             auth, session (requireUser/Member/Admin), tokens, dates, api
 │  │  ├─ src/db/              Connection + schema/ (one file per table group)
-│  │  ├─ src/server/services/ membership, invite, password-reset (no HTTP here)
+│  │  ├─ src/server/services/ membership, invite, password-reset, tracking (no HTTP here)
 │  │  ├─ scripts/             create-admin, secure-tables
 │  │  ├─ drizzle/             Migrations (generated, committed)
 │  │  ├─ next.config.ts       Security headers; compiles packages/shared
@@ -27,8 +27,8 @@ track-it/
 ├─ packages/
 │  └─ shared/                 Plain TypeScript both apps import as "@track-it/shared"
 │     ├─ src/constants/       app.ts: name, price, membership length
-│     ├─ src/logic/           units.ts, membership.ts; targets, streaks, dates come later
-│     ├─ src/schemas/         auth.ts: join and reset forms (Zod)
+│     ├─ src/logic/           units, membership, dates, targets, streak, weight
+│     ├─ src/schemas/         auth.ts (join, reset), logs.ts (onboarding, water, weigh-in)
 │     └─ tests/               Vitest
 ├─ docs/                      DECISIONS.md, ROADMAP.md
 ├─ .github/workflows/ci.yml   Lint, type-check and test on every push

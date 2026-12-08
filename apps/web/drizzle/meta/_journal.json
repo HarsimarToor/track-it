@@ -15,6 +15,20 @@
       "when": 1796704721946,
       "tag": "0001_numerous_wendell_rand",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796705687141,
+      "tag": "0002_high_sauron",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796706480280,
+      "tag": "0003_outgoing_mauler",
+      "breakpoints": true
     }
   ]
 }

@@ -1,22 +1,70 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Ring } from "@/components/ring";
+import { WaterCard } from "@/components/today/water-card";
+import { WeighInCard } from "@/components/today/weigh-in-card";
 import { requireMember } from "@/lib/session";
+import { getDay, getProfile, todayFor } from "@/server/services/tracking.service";
 
 export const metadata: Metadata = { title: "Today" };
 
+/** Home: streak, targets as rings, water and weight. Food logging joins in Phase 3. */
 export default async function TodayPage() {
   const { user } = await requireMember();
+  const profile = await getProfile(user.id);
+  if (!profile) redirect("/onboarding");
+
+  const date = todayFor(profile);
+  const day = await getDay(user.id, profile, date);
   const firstName = user.name.split(" ")[0];
+  const heading = new Intl.DateTimeFormat("en-PH", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
 
   return (
     <>
-      <p className="text-sm font-semibold text-soft">Today</p>
-      <h1 className="font-display mt-1 text-3xl font-extrabold">Hi, {firstName}.</h1>
-      <div className="mt-8 rounded-3xl border border-edge bg-panel p-6">
-        <p className="font-bold">You&apos;re in.</p>
-        <p className="mt-2 text-soft">
-          Logging food, water, weight and workouts arrives in the next phases. This screen will be your daily
-          home.
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-soft">{heading}</p>
+          <h1 className="font-display mt-1 text-3xl font-extrabold">Hi, {firstName}.</h1>
+        </div>
+        <p
+          className={`rounded-full px-3 py-1.5 text-sm font-bold ${day.streak.current > 0 ? "bg-flame/15 text-flame" : "bg-panel text-soft"}`}
+          aria-label={`Streak: ${day.streak.current} days`}
+        >
+          🔥 {day.streak.current} {day.streak.current === 1 ? "day" : "days"}
         </p>
+      </header>
+
+      {!day.streak.loggedToday && (
+        <p className="mt-4 rounded-2xl bg-panel p-4 text-sm text-soft">
+          {day.streak.current > 0
+            ? "Log anything today to keep your streak going."
+            : "Start with a glass of water. Every day you log anything counts."}
+        </p>
+      )}
+
+      <section className="mt-6 rounded-3xl border border-edge bg-panel p-5">
+        <div className="flex justify-around">
+          <Ring progress={0} colorClass="text-kcal" label={`of ${day.targets.kcal.toLocaleString("en-PH")} kcal`} value="0" />
+          <Ring progress={0} colorClass="text-protein" label={`of ${day.targets.proteinG} g protein`} value="0 g" />
+        </div>
+        <p className="mt-4 text-center text-sm text-soft">Food logging (and label scanning) arrives in the next update.</p>
+      </section>
+
+      <div className="mt-4 space-y-4">
+        <WaterCard
+          totalMl={day.water.totalMl}
+          goalMl={day.targets.waterMl}
+          lastEntryId={day.water.entries[0]?.id ?? null}
+          entries={day.water.entries.length}
+        />
+        {day.weight.frequency !== "none" && (
+          <WeighInCard weight={day.weight} goal={day.goal} goalWeightKg={day.goalWeightKg} />
+        )}
       </div>
     </>
   );
