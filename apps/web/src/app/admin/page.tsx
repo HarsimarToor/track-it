@@ -18,6 +18,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   const stats = [
     { label: "Paid, active", value: overview.activePaid },
     { label: "Free", value: overview.activeFree },
+    { label: "Logged today", value: overview.activeToday },
     { label: "Ending in 7 days", value: overview.expiringSoon.length },
     { label: "Earned this month", value: `₱${overview.revenueThisMonth.toLocaleString("en-PH")}` },
   ];
@@ -26,7 +27,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
     <>
       <Notice code={notice} />
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-2xl border border-edge bg-panel p-4">
             <dt className="text-xs text-soft">{stat.label}</dt>

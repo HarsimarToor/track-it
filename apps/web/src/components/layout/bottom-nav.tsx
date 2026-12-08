@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /**
- * The phone tab bar, at the bottom where your thumb is. Each phase adds its
- * tab (Progress and Workouts come in later phases), and the Expo app later
- * gets the same tabs.
+ * The phone tab bar, at the bottom where your thumb is.
+ * The Expo app (later) gets exactly the same tabs.
  */
 const tabs = [
   { href: "/today", label: "Today" },
+  { href: "/workouts", label: "Workouts" },
+  { href: "/progress", label: "Progress" },
   { href: "/settings", label: "Settings" },
 ];
 

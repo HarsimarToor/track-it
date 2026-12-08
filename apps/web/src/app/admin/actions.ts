@@ -13,9 +13,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endOfManilaDay } from "@/lib/dates";
 import { requireAdmin } from "@/lib/session";
+import { addNote, deleteNote } from "@/server/services/coach.service";
 import { cancelInvite, createInvite } from "@/server/services/invite.service";
 import { makeFree, recordPayment, setRevoked } from "@/server/services/membership.service";
 import { createResetLink } from "@/server/services/password-reset.service";
+import { coachNoteSchema } from "@track-it/shared";
 import { freeSchema, inviteSchema, paymentSchema } from "@/server/validation/admin";
 
 export type LinkState = { link?: string; note?: string; error?: string; existingUserId?: string };
@@ -94,4 +96,22 @@ export async function resetLinkAction(_prev: LinkState, formData: FormData): Pro
   await requireAdmin();
   const { link, expiresInHours } = await createResetLink(String(formData.get("userId")));
   return { link, note: `Works once, for ${expiresInHours} hours. Older reset links stop working.` };
+}
+
+// ── Coach notes ─────────────────────────────────────────────────────────
+
+export async function addNoteAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId"));
+  const parsed = coachNoteSchema.safeParse({ body: formData.get("body") });
+  if (!parsed.success) back(userId, "bad_note");
+  await addNote(userId, parsed.data.body);
+  back(userId, "note_saved");
+}
+
+export async function deleteNoteAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId"));
+  await deleteNote(userId, String(formData.get("noteId")));
+  back(userId, "note_deleted");
 }

@@ -1,13 +1,15 @@
 import { and, desc, eq, gte } from "drizzle-orm";
 import {
+  DEFAULT_TIMEZONE,
   extendedEndsAt,
   hasAccess,
+  localDate,
   membershipStatus,
   type MembershipPlan,
   type MembershipStatus,
 } from "@track-it/shared";
 import { getDb } from "@/db";
-import { memberships, payments, user } from "@/db/schema";
+import { dailyActivity, memberships, payments, user } from "@/db/schema";
 import { isAdminEmail } from "@/lib/auth";
 
 /** Memberships: who has access until when, and the payments behind it. */
@@ -109,16 +111,22 @@ export async function setRevoked(userId: string, revoked: boolean, now = new Dat
 
 /** Numbers for the admin overview. */
 export async function getOverview(now = new Date()) {
-  const members = (await listMembers(now)).filter((m) => !m.isAdmin);
+  const everyone = await listMembers(now);
+  const members = everyone.filter((m) => !m.isAdmin);
   const weekAhead = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   // First moment of this month in Manila (UTC+8, no daylight saving).
   const manilaNow = new Date(now.getTime() + 8 * 60 * 60 * 1000);
   const monthStart = new Date(Date.UTC(manilaNow.getUTCFullYear(), manilaNow.getUTCMonth(), 1) - 8 * 60 * 60 * 1000);
 
-  const thisMonth = await getDb()
-    .select({ amountPhp: payments.amountPhp })
-    .from(payments)
-    .where(and(gte(payments.paidAt, monthStart)));
+  const [thisMonth, activeToday] = await Promise.all([
+    getDb().select({ amountPhp: payments.amountPhp }).from(payments).where(and(gte(payments.paidAt, monthStart))),
+    // Members who logged anything today (Manila date; members' own dates are close enough here).
+    getDb()
+      .select({ userId: dailyActivity.userId })
+      .from(dailyActivity)
+      .where(eq(dailyActivity.date, localDate(now, DEFAULT_TIMEZONE))),
+  ]);
+  const adminIds = new Set(everyone.filter((m) => m.isAdmin).map((m) => m.id));
 
   return {
     members,
@@ -128,6 +136,7 @@ export async function getOverview(now = new Date()) {
       (m) => m.status === "active" && m.endsAt !== null && m.endsAt <= weekAhead,
     ),
     revenueThisMonth: thisMonth.reduce((sum, p) => sum + p.amountPhp, 0),
+    activeToday: activeToday.filter((a) => !adminIds.has(a.userId)).length,
   };
 }
 

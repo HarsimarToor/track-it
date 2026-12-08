@@ -34,3 +34,7 @@
 | 2026-12-08 | Food logs copy name, amount, kcal and protein at log time | Editing or deleting a food never changes past days |
 | 2026-12-08 | A scanned label is saved to My foods before logging | Next time it's two taps, no second scan |
 | 2026-12-08 | 30 built-in foods (Filipino staples included) seeded by `pnpm db:seed` | New members can log on day one without typing numbers |
+| 2026-12-08 | Personal records by heaviest weight OR better estimated 1-rep max (Epley) | "More reps at the same weight" counts as progress too |
+| 2026-12-08 | Charts are hand-drawn SVG in server components, no chart library | Nothing extra to download on phones; easy to restyle |
+| 2026-12-08 | Share card drawn on the server with next/og; private by default, weights only when the member ticks it | Story-sized image without a design tool; no accidental oversharing |
+| 2026-12-08 | Coach view shows the last 14 days in one table, with private coach notes | Everything needed for a check-in call on one screen |

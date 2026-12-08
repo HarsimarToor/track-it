@@ -7,11 +7,12 @@ track-it/
 │  │  ├─ src/app/             Pages; every folder is a URL
 │  │  │  ├─ page.tsx          Landing page "/"
 │  │  │  ├─ (auth)/           sign-in/, join/[token]/ (invite), reset/[token]/
-│  │  │  ├─ (app)/            Member screens + tab bar: today/, onboarding/, settings/
+│  │  │  ├─ (app)/            Member screens + tab bar: today/, workouts/, progress/, settings/, onboarding/
 │  │  │  ├─ renew/            Shown when a membership has ended or was revoked
 │  │  │  ├─ admin/            Only you: members, invite, members/[id], actions.ts
 │  │  │  ├─ api/auth/         Better Auth (sign in, sign out, session)
 │  │  │  ├─ api/v1/           me, profile, days/[date], water-logs, weigh-ins, foods, food-logs, scan,
+│  │  │  │                    exercises, workouts (+ sets), progress, share-card,
 │  │  │  │                    invites/accept, password-reset
 │  │  │  ├─ layout.tsx        Font, theme, <html>
 │  │  │  ├─ manifest.ts       PWA: "Add to Home Screen"
@@ -19,7 +20,8 @@ track-it/
 │  │  ├─ src/components/      UI pieces: ring, auth/, layout/, admin/
 │  │  ├─ src/lib/             auth, session (requireUser/Member/Admin), tokens, dates, api
 │  │  ├─ src/db/              Connection + schema/ (one file per table group)
-│  │  ├─ src/server/services/ membership, invite, password-reset, tracking, food, scan, activity
+│  │  ├─ src/server/services/ membership, invite, password-reset, tracking, food, scan, activity,
+│  │  │                       workout, progress, coach
 │  │  ├─ scripts/             create-admin, secure-tables, seed-foods
 │  │  ├─ drizzle/             Migrations (generated, committed)
 │  │  ├─ next.config.ts       Security headers; compiles packages/shared
@@ -28,7 +30,7 @@ track-it/
 ├─ packages/
 │  └─ shared/                 Plain TypeScript both apps import as "@track-it/shared"
 │     ├─ src/constants/       app.ts: name, price, membership length
-│     ├─ src/logic/           units, membership, dates, targets, streak, weight
+│     ├─ src/logic/           units, membership, dates, targets, streak, weight, nutrition, lifting
 │     ├─ src/schemas/         auth.ts (join, reset), logs.ts (onboarding, water, weigh-in)
 │     └─ tests/               Vitest
 ├─ docs/                      DECISIONS.md, ROADMAP.md

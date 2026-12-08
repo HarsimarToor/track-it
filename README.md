@@ -2,7 +2,7 @@
 
 A members-only, mobile-first tracker for building muscle: food (with nutrition-label scanning), water, morning weight, workouts and a daily streak, plus an admin page for the coach.
 
-**Status:** Phase 3 (food logging and label scanning). Next: Phase 4 (workouts, progress, coach view).
+**Status:** v1 complete: food (with label scanning), water, weight, workouts, progress, streaks, share cards, memberships and a coach admin. Next: PayMongo when it reopens, then the Expo app.
 
 ## Run it
 

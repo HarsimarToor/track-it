@@ -1,5 +1,5 @@
 /**
- * Adds the built-in foods everyone can log. Safe to run again: foods that
+ * Adds the built-in foods and exercises everyone can use. Safe to run again: foods that
  * already exist (same name) are skipped, and nothing is ever changed.
  * Run with: pnpm db:seed
  *
@@ -8,7 +8,8 @@
  */
 import { and, eq, isNull } from "drizzle-orm";
 import { closeDb, getDb } from "@/db";
-import { foods } from "@/db/schema";
+import { DEFAULT_EXERCISES } from "@track-it/shared";
+import { exercises, foods } from "@/db/schema";
 
 type Seed = [name: string, unit: "g" | "ml" | "piece", kcal: number, proteinG: number, defaultAmount: number];
 
@@ -67,6 +68,18 @@ async function main() {
     added++;
   }
   console.log(`✓ ${added} built-in foods added (${BUILT_IN.length - added} were already there)`);
+
+  let addedExercises = 0;
+  for (const [name, muscleGroup] of DEFAULT_EXERCISES) {
+    const [existing] = await db
+      .select({ id: exercises.id })
+      .from(exercises)
+      .where(and(isNull(exercises.userId), eq(exercises.name, name)));
+    if (existing) continue;
+    await db.insert(exercises).values({ userId: null, name, muscleGroup });
+    addedExercises++;
+  }
+  console.log(`✓ ${addedExercises} built-in exercises added (${DEFAULT_EXERCISES.length - addedExercises} were already there)`);
 }
 
 main()

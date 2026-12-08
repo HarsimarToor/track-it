@@ -6,6 +6,9 @@ const notices: Record<string, { text: string; bad?: boolean }> = {
   invite_cancelled: { text: "Invite cancelled. The link no longer works." },
   bad_payment: { text: "Check the amount and method. Nothing was saved.", bad: true },
   bad_date: { text: "Check the date. Nothing was saved.", bad: true },
+  note_saved: { text: "Note saved." },
+  note_deleted: { text: "Note deleted." },
+  bad_note: { text: "Write something first.", bad: true },
 };
 
 /** One-line message after an action, from ?notice=… in the URL. */

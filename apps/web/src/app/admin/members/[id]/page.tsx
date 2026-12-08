@@ -8,8 +8,9 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { card, field } from "@/components/admin/ui";
 import { formatDate, formatDateTime } from "@/lib/dates";
+import { getCoachView } from "@/server/services/coach.service";
 import { getMemberDetail } from "@/server/services/membership.service";
-import { makeFreeAction, recordPaymentAction, setRevokedAction } from "../../actions";
+import { addNoteAction, deleteNoteAction, makeFreeAction, recordPaymentAction, setRevokedAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Member" };
 
@@ -27,6 +28,9 @@ export default async function MemberPage({
   const detail = await getMemberDetail(id);
   if (!detail) notFound();
   const { user, membership, status, payments, isAdmin } = detail;
+  const coach = isAdmin ? null : await getCoachView(user.id);
+  const dayLabel = (iso: string) =>
+    new Intl.DateTimeFormat("en-PH", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
   return (
     <>
@@ -54,6 +58,99 @@ export default async function MemberPage({
 
       {!isAdmin && (
         <>
+          <section className={`mt-4 ${card}`}>
+            <h2 className="font-bold">Coach view</h2>
+            {!coach ? (
+              <p className="mt-2 text-sm text-soft">They haven&apos;t finished onboarding yet.</p>
+            ) : (
+              <>
+                <p className="mt-1 text-sm text-soft">
+                  Targets: {coach.profile.kcalTarget.toLocaleString("en-PH")} kcal · {coach.profile.proteinTargetG} g protein ·{" "}
+                  {(coach.profile.waterGoalMl / 1000).toFixed(1)} L · goal {Number(coach.profile.goalWeightKg)} kg · weighs in{" "}
+                  {{ daily: "daily", weekly: "weekly", none: "never (no scale)" }[coach.profile.weighInFrequency]}
+                </p>
+                <p className="mt-1 text-sm text-soft">
+                  Streak 🔥 {coach.streak.current} (best {coach.streak.longest}) · {coach.streak.totalDays} days logged
+                </p>
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full min-w-[480px] text-sm">
+                    <thead className="text-left text-xs text-soft">
+                      <tr>
+                        <th className="py-1 font-semibold">Day</th>
+                        <th className="font-semibold">kcal</th>
+                        <th className="font-semibold">Protein</th>
+                        <th className="font-semibold">Water</th>
+                        <th className="font-semibold">Weight</th>
+                        <th className="font-semibold">Sets</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-edge">
+                      {coach.days.map((d) => {
+                        const kcalOk = d.kcal >= coach.profile.kcalTarget * 0.9;
+                        const proteinOk = d.proteinG >= coach.profile.proteinTargetG * 0.9;
+                        return (
+                          <tr key={d.date}>
+                            <td className="py-1.5">{d.date === coach.today ? "Today" : dayLabel(d.date)}</td>
+                            <td className={d.kcal === 0 ? "text-soft" : kcalOk ? "text-emerald-300" : ""}>{d.kcal || "–"}</td>
+                            <td className={d.proteinG === 0 ? "text-soft" : proteinOk ? "text-emerald-300" : ""}>
+                              {d.proteinG ? `${d.proteinG} g` : "–"}
+                            </td>
+                            <td className={d.waterMl ? "" : "text-soft"}>{d.waterMl ? `${(d.waterMl / 1000).toFixed(1)} L` : "–"}</td>
+                            <td className={d.weightKg ? "" : "text-soft"}>{d.weightKg ?? "–"}</td>
+                            <td className={d.sets ? "" : "text-soft"}>{d.sets || "–"}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-2 text-xs text-soft">Green = within 10% of their target.</p>
+                {coach.workouts.length > 0 && (
+                  <ul className="mt-3 space-y-1 text-sm">
+                    {coach.workouts.map((w) => (
+                      <li key={w.id}>
+                        <span className="font-semibold">{dayLabel(w.date)}</span>{" "}
+                        <span className="text-soft">
+                          {w.setCount} sets · {w.exercises.join(", ") || "no sets"}
+                          {w.notes ? ` · "${w.notes}"` : ""}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </section>
+
+          <section className={`mt-4 ${card}`}>
+            <h2 className="font-bold">Coach notes</h2>
+            <p className="text-sm text-soft">Only you see these.</p>
+            <form action={addNoteAction} className="mt-3 space-y-2">
+              <input type="hidden" name="userId" value={user.id} />
+              <textarea name="body" rows={3} maxLength={2000} required className={`${field} py-2`} placeholder="e.g. Raise kcal by 200 from next week." />
+              <SubmitButton>Save note</SubmitButton>
+            </form>
+            {coach && coach.notes.length > 0 && (
+              <ul className="mt-4 divide-y divide-edge">
+                {coach.notes.map((note) => (
+                  <li key={note.id} className="flex items-start gap-3 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm whitespace-pre-line">{note.body}</span>
+                      <span className="block text-xs text-soft">{formatDateTime(note.createdAt)}</span>
+                    </span>
+                    <form action={deleteNoteAction}>
+                      <input type="hidden" name="userId" value={user.id} />
+                      <input type="hidden" name="noteId" value={note.id} />
+                      <SubmitButton variant="plain" question="Delete this note?">
+                        Delete
+                      </SubmitButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           <section className={`mt-4 ${card}`}>
             <h2 className="font-bold">Record a payment</h2>
             <p className="mb-3 text-sm text-soft">
