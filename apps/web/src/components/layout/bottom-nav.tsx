@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 /**
  * The phone tab bar, at the bottom where your thumb is.
@@ -16,6 +17,15 @@ const tabs = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  // The tab that was just tapped lights up immediately, before the page arrives.
+  const [tapped, setTapped] = useState<string | null>(null);
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setTapped(null);
+  }
+  const current = tapped ?? tabs.find((tab) => pathname.startsWith(tab.href))?.href;
+
   return (
     <nav
       aria-label="Main"
@@ -23,15 +33,16 @@ export function BottomNav() {
     >
       <ul className="mx-auto flex max-w-md">
         {tabs.map((tab) => {
-          const active = pathname.startsWith(tab.href);
+          const active = current === tab.href;
           return (
             <li key={tab.href} className="flex-1">
               <Link
                 href={tab.href}
+                onClick={() => setTapped(tab.href)}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center text-xs font-semibold ${active ? "text-chalk" : "text-soft"}`}
+                className={`flex min-h-14 flex-col items-center justify-center text-xs font-semibold transition-colors active:scale-95 ${active ? "text-chalk" : "text-soft"}`}
               >
-                <span className={`mb-1 h-1 w-6 rounded-full ${active ? "bg-flame" : "bg-transparent"}`} />
+                <span className={`mb-1 h-1 w-6 rounded-full transition-colors ${active ? "bg-flame" : "bg-transparent"}`} />
                 {tab.label}
               </Link>
             </li>

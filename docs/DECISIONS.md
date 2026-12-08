@@ -38,3 +38,6 @@
 | 2026-12-08 | Charts are hand-drawn SVG in server components, no chart library | Nothing extra to download on phones; easy to restyle |
 | 2026-12-08 | Share card drawn on the server with next/og; private by default, weights only when the member ticks it | Story-sized image without a design tool; no accidental oversharing |
 | 2026-12-08 | Coach view shows the last 14 days in one table, with private coach notes | Everything needed for a check-in call on one screen |
+| 2026-12-08 | Instant feedback: loading skeletons (loading.tsx) and the tapped tab lights up at once | A tap must always visibly register, even on slow mobile data |
+| 2026-12-08 | Session cookie cache (5 min) + per-request caching of the profile | Fewer database round trips per screen; membership still checked live |
+| 2026-12-08 | Netlify Functions region must match the database (Singapore) | Every query crossing the Pacific added ~0.2 s; a screen makes several |

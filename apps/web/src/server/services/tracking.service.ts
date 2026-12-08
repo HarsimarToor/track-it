@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, gte, lte, sum } from "drizzle-orm";
+import { cache } from "react";
 import {
   addDays,
   ageFrom,
@@ -28,10 +29,11 @@ import { listFoodLogs } from "./food.service";
 
 export type Profile = typeof profiles.$inferSelect;
 
-export async function getProfile(userId: string): Promise<Profile | null> {
+/** `cache`: asked by the layout and the page while drawing one screen, read once. */
+export const getProfile = cache(async (userId: string): Promise<Profile | null> => {
   const [row] = await getDb().select().from(profiles).where(eq(profiles.userId, userId));
   return row ?? null;
-}
+});
 
 /** "Today" for this member, in their own timezone. */
 export function todayFor(profile: Pick<Profile, "timezone"> | null, now = new Date()): IsoDate {

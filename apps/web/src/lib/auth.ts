@@ -36,6 +36,11 @@ function createAuth() {
     session: {
       expiresIn: 60 * 60 * 24 * 30, // stay logged in for 30 days…
       updateAge: 60 * 60 * 24, // …renewed each day you use the app
+      // Speed: keep a signed copy of the session in a cookie for 5 minutes,
+      // so most taps skip a database round trip just to ask "who is this?".
+      // (Membership is still checked in the database on every screen, so
+      // revoking access stays instant.)
+      cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
     databaseHooks: {
       user: {
