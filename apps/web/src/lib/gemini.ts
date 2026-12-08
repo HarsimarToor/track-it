@@ -32,40 +32,94 @@ const RESPONSE_SCHEMA = {
 
 export class ScanUnavailableError extends Error {}
 
-export async function readNutritionLabel(image: Buffer, mimeType: string): Promise<ScanResult | null> {
+/** Google answers these when it's busy or hiccuping: worth trying again / another model. */
+const RETRYABLE = new Set([429, 500, 503, 504]);
+
+/**
+ * GEMINI_MODEL can list several models, best first, separated by commas:
+ *   GEMINI_MODEL=gemini-3.8-flash,gemini-3.7-flash
+ * If the first is overloaded ("high demand"), the next one is tried, so a
+ * busy model at Google doesn't break scanning for members.
+ */
+export async function readNutritionLabel(
+  image: Buffer,
+  mimeType: string,
+): Promise<ScanResult | null> {
   const key = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL;
-  if (!key || !model) throw new ScanUnavailableError("Set GEMINI_API_KEY and GEMINI_MODEL.");
+  const models = (process.env.GEMINI_MODEL ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  if (!key || models.length === 0)
+    throw new ScanUnavailableError("Set GEMINI_API_KEY and GEMINI_MODEL.");
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ inlineData: { mimeType, data: image.toString("base64") } }, { text: PROMPT }],
-          },
+  const body = JSON.stringify({
+    contents: [
+      {
+        parts: [
+          { inlineData: { mimeType, data: image.toString("base64") } },
+          { text: PROMPT },
         ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: RESPONSE_SCHEMA,
-          temperature: 0,
-        },
-      }),
-      signal: AbortSignal.timeout(20_000),
+      },
+    ],
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: RESPONSE_SCHEMA,
+      temperature: 0,
+      // Reading a label needs little reasoning: low thinking = much faster and cheaper.
+      thinkingConfig: { thinkingLevel: "LOW" },
     },
-  );
+  });
 
-  if (!response.ok) {
-    console.error("Gemini error", response.status, await response.text());
-    throw new ScanUnavailableError(`Gemini answered ${response.status}`);
+  // Each try waits at most 15 s, so a model that hangs doesn't use up the
+  // whole budget: there's always time left for the next model. All within ~45 s.
+  const deadline = Date.now() + 45_000;
+  let last = "no answer";
+  for (const model of models) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const timeLeft = deadline - Date.now();
+      if (timeLeft < 3_000)
+        throw new ScanUnavailableError(`Out of time (last: ${last})`);
+
+      let response: Response;
+      try {
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": key,
+            },
+            body,
+            signal: AbortSignal.timeout(Math.min(timeLeft, 15_000)),
+          },
+        );
+      } catch {
+        // No answer within 15 s: move straight on to the next model.
+        last = `${model} took too long`;
+        console.error(`Gemini: ${last}`);
+        break;
+      }
+
+      if (response.ok) return parseAnswer(await response.json());
+
+      last = `${model} answered ${response.status}`;
+      console.error(
+        `Gemini error ${response.status} (${model}, try ${attempt})`,
+        await response.text(),
+      );
+      if (!RETRYABLE.has(response.status)) throw new ScanUnavailableError(last);
+      if (attempt === 1)
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+    }
   }
+  throw new ScanUnavailableError(`Every model was busy (last: ${last})`);
+}
 
-  const data = (await response.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
+function parseAnswer(data: {
+  candidates?: { content?: { parts?: { text?: string }[] } }[];
+}): ScanResult | null {
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) return null;
 
