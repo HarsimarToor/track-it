@@ -2,7 +2,7 @@
 
 A members-only, mobile-first tracker for building muscle: food (with nutrition-label scanning), water, morning weight, workouts and a daily streak, plus an admin page for the coach.
 
-**Status:** Phase 0 done (monorepo, landing page, CI, Netlify). Next: Phase 1 (accounts, memberships, admin).
+**Status:** Phase 1A (login). Next: Phase 1B (invites and memberships).
 
 ## Run it
 
@@ -13,6 +13,10 @@ pnpm lint         # all projects
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm db:generate  # after changing apps/web/src/db/schema
+pnpm db:migrate   # apply it to Supabase
+pnpm db:secure    # lock new tables from Supabase's public API
+pnpm admin:create # one time: your admin login
 ```
 
 ## Layout

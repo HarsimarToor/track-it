@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { APP, formatWater } from "@track-it/shared";
 import { Ring } from "@/components/ring";
 
@@ -10,7 +11,7 @@ const features = [
   { title: "Your coach sees it", text: "Simar checks your logs between calls, so advice is based on what you really did." },
 ];
 
-/** "/" — the public landing page. Members' screens arrive in Phase 1. */
+/** "/" — the public landing page. Members sign in from the top right. */
 export default function LandingPage() {
   return (
     <main className="mx-auto max-w-5xl px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-16 sm:px-8">
@@ -18,9 +19,12 @@ export default function LandingPage() {
         <p className="font-display text-xl font-extrabold">
           TRACK <span className="text-flame">IT</span>
         </p>
-        <span className="rounded-full border border-edge px-3 py-1 text-xs font-semibold text-soft">
-          Members only
-        </span>
+        <Link
+          href="/sign-in"
+          className="inline-flex min-h-10 items-center rounded-full border border-edge px-4 text-sm font-semibold"
+        >
+          Sign in
+        </Link>
       </header>
 
       <section className="mt-12 grid items-center gap-10 md:grid-cols-[1.2fr_1fr]">

@@ -14,3 +14,7 @@
 | 2026-12-08 | Until PayMongo reopens, payments are GCash to the coach and recorded in the admin (extend membership) | Same approach as the booking site; PayMongo plugs in later without changing memberships |
 | 2026-12-08 | No empty placeholder files; folders appear when a phase needs them | Empty route files broke builds on the booking site |
 | 2026-12-08 | packages/shared has no build step (Next.js transpiles it) | Simpler: change shared code, the app sees it instantly |
+| 2026-12-08 | Admin = the account whose email is ADMIN_EMAIL (no role column anyone could edit) | Same proven approach as the booking site; you can also use the tracker yourself |
+| 2026-12-08 | Every new account is refused by a database hook unless it's the admin (1A) or has a valid invite (1B) | Invite-only, enforced on the server, not just hidden in the UI |
+| 2026-12-08 | Membership rules (active / grace / expired / cancelled, extending) live in packages/shared with tests | The website, API and phone app must agree on who has access |
+| 2026-12-08 | `pnpm db:secure` turns on Row Level Security for every table, after each migration | Supabase's public API can never read members' data |

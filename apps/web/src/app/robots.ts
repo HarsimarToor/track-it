@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-/** Only the landing page is public. Admin and API stay out of search (member screens are added in Phase 1). */
+/** Only the landing page is public. Members' screens, admin and API stay out of search. */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] } };
+  return { rules: { userAgent: "*", allow: "/", disallow: ["/today", "/settings", "/admin", "/api/"] } };
 }
