@@ -29,6 +29,13 @@
       "when": 1796706480280,
       "tag": "0003_outgoing_mauler",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796707175036,
+      "tag": "0004_clumsy_sugar_man",
+      "breakpoints": true
     }
   ]
 }

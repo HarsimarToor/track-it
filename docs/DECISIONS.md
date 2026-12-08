@@ -29,3 +29,8 @@
 | 2026-12-08 | Logs belong to the member's local date (timezone saved at onboarding); logging allowed up to 7 days back | 11 pm in Manila is still today; forgot-to-log fixes without rewriting history |
 | 2026-12-08 | Weights stored as numeric, converted with Number() in services | Exact decimals (73.3 stays 73.3) |
 | 2026-12-08 | Members choose how often to weigh in (every morning / weekly / no scale); the app only asks that often | Not everyone owns a scale; daily nagging would feel like failing |
+| 2026-12-08 | Scan limits (20/day, 5/minute) counted in our own database instead of Upstash | One less account and secret; the numbers are tiny |
+| 2026-12-08 | Gemini called with plain fetch and a responseSchema; the answer is re-checked with Zod; photos are never stored | Key stays on the server; nonsense can't reach the log; privacy |
+| 2026-12-08 | Food logs copy name, amount, kcal and protein at log time | Editing or deleting a food never changes past days |
+| 2026-12-08 | A scanned label is saved to My foods before logging | Next time it's two taps, no second scan |
+| 2026-12-08 | 30 built-in foods (Filipino staples included) seeded by `pnpm db:seed` | New members can log on day one without typing numbers |

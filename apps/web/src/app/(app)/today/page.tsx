@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { addDays, remainingText } from "@track-it/shared";
+import { CopyYesterdayButton } from "@/components/food/copy-yesterday-button";
+import { FoodList } from "@/components/food/food-list";
+import { LogFoodSheet } from "@/components/food/log-food-sheet";
 import { Ring } from "@/components/ring";
 import { WaterCard } from "@/components/today/water-card";
 import { WeighInCard } from "@/components/today/weigh-in-card";
@@ -8,7 +12,7 @@ import { getDay, getProfile, todayFor } from "@/server/services/tracking.service
 
 export const metadata: Metadata = { title: "Today" };
 
-/** Home: streak, targets as rings, water and weight. Food logging joins in Phase 3. */
+/** Home: streak, food against targets, water and weight. */
 export default async function TodayPage() {
   const { user } = await requireMember();
   const profile = await getProfile(user.id);
@@ -43,16 +47,31 @@ export default async function TodayPage() {
         <p className="mt-4 rounded-2xl bg-panel p-4 text-sm text-soft">
           {day.streak.current > 0
             ? "Log anything today to keep your streak going."
-            : "Start with a glass of water. Every day you log anything counts."}
+            : "Start with a glass of water or your first meal. Every day you log anything counts."}
         </p>
       )}
 
       <section className="mt-6 rounded-3xl border border-edge bg-panel p-5">
         <div className="flex justify-around">
-          <Ring progress={0} colorClass="text-kcal" label={`of ${day.targets.kcal.toLocaleString("en-PH")} kcal`} value="0" />
-          <Ring progress={0} colorClass="text-protein" label={`of ${day.targets.proteinG} g protein`} value="0 g" />
+          <Ring
+            progress={day.food.totals.kcal / day.targets.kcal}
+            colorClass="text-kcal"
+            label={`of ${day.targets.kcal.toLocaleString("en-PH")} kcal`}
+            value={day.food.totals.kcal.toLocaleString("en-PH")}
+          />
+          <Ring
+            progress={day.food.totals.proteinG / day.targets.proteinG}
+            colorClass="text-protein"
+            label={`of ${day.targets.proteinG} g protein`}
+            value={`${day.food.totals.proteinG} g`}
+          />
         </div>
-        <p className="mt-4 text-center text-sm text-soft">Food logging (and label scanning) arrives in the next update.</p>
+        <p className="mt-4 text-center font-semibold">{remainingText(day.food.totals, day.targets)}</p>
+        <LogFoodSheet />
+        {day.food.entries.length === 0 && day.food.yesterdayCount > 0 && (
+          <CopyYesterdayButton from={addDays(date, -1)} count={day.food.yesterdayCount} />
+        )}
+        <FoodList entries={day.food.entries} />
       </section>
 
       <div className="mt-4 space-y-4">

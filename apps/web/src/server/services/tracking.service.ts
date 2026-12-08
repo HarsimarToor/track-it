@@ -16,6 +16,8 @@ import {
 } from "@track-it/shared";
 import { getDb } from "@/db";
 import { dailyActivity, profiles, waterLogs, weighIns } from "@/db/schema";
+import { markActive, type Db, type Tx } from "./activity.service";
+import { listFoodLogs } from "./food.service";
 
 /**
  * Profile, water, weight and streak for one member.
@@ -23,8 +25,6 @@ import { dailyActivity, profiles, waterLogs, weighIns } from "@/db/schema";
  * never from the request), so nobody can read or change someone else's logs.
  */
 
-type Db = ReturnType<typeof getDb>;
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 export type Profile = typeof profiles.$inferSelect;
 
@@ -38,10 +38,6 @@ export function todayFor(profile: Pick<Profile, "timezone"> | null, now = new Da
   return localDate(now, profile?.timezone ?? DEFAULT_TIMEZONE);
 }
 
-/** A day counts towards the streak once anything is logged on it. */
-async function markActive(tx: Db | Tx, userId: string, date: IsoDate) {
-  await tx.insert(dailyActivity).values({ userId, date }).onConflictDoNothing();
-}
 
 /**
  * Onboarding (and later edits): saves body stats, works out targets on the
@@ -114,7 +110,7 @@ export async function deleteWater(userId: string, id: string) {
 /** Everything the Today screen needs for one date, in one go. */
 export async function getDay(userId: string, profile: Profile, date: IsoDate) {
   const db = getDb();
-  const [water, waterTotal, recentWeights, activeDays, [lastWeighIn]] = await Promise.all([
+  const [water, waterTotal, recentWeights, activeDays, [lastWeighIn], food, yesterdayFood] = await Promise.all([
     db
       .select({ id: waterLogs.id, amountMl: waterLogs.amountMl, createdAt: waterLogs.createdAt })
       .from(waterLogs)
@@ -141,6 +137,8 @@ export async function getDay(userId: string, profile: Profile, date: IsoDate) {
       .where(and(eq(weighIns.userId, userId), lte(weighIns.date, date)))
       .orderBy(desc(weighIns.date))
       .limit(1),
+    listFoodLogs(userId, date),
+    listFoodLogs(userId, addDays(date, -1)),
   ]);
 
   const weights = recentWeights.map((w) => ({ date: w.date, weightKg: Number(w.weightKg) }));
@@ -155,6 +153,7 @@ export async function getDay(userId: string, profile: Profile, date: IsoDate) {
     targets: { kcal: profile.kcalTarget, proteinG: profile.proteinTargetG, waterMl: profile.waterGoalMl },
     goal: goalFrom(trend.average ?? latest ?? Number(profile.goalWeightKg), Number(profile.goalWeightKg)),
     goalWeightKg: Number(profile.goalWeightKg),
+    food: { ...food, yesterdayCount: yesterdayFood.entries.length },
     water: { totalMl: waterTotal[0]?.total ?? 0, entries: water },
     weight: {
       frequency,

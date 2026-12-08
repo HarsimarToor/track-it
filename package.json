@@ -12,7 +12,8 @@
     "db:generate": "pnpm --filter @track-it/web db:generate",
     "db:migrate": "pnpm --filter @track-it/web db:migrate",
     "db:secure": "pnpm --filter @track-it/web db:secure",
-    "admin:create": "pnpm --filter @track-it/web admin:create"
+    "admin:create": "pnpm --filter @track-it/web admin:create",
+    "db:seed": "pnpm --filter @track-it/web db:seed"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

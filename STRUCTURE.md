@@ -11,15 +11,16 @@ track-it/
 │  │  │  ├─ renew/            Shown when a membership has ended or was revoked
 │  │  │  ├─ admin/            Only you: members, invite, members/[id], actions.ts
 │  │  │  ├─ api/auth/         Better Auth (sign in, sign out, session)
-│  │  │  ├─ api/v1/           me, profile, days/[date], water-logs, weigh-ins, invites/accept, password-reset
+│  │  │  ├─ api/v1/           me, profile, days/[date], water-logs, weigh-ins, foods, food-logs, scan,
+│  │  │  │                    invites/accept, password-reset
 │  │  │  ├─ layout.tsx        Font, theme, <html>
 │  │  │  ├─ manifest.ts       PWA: "Add to Home Screen"
 │  │  │  └─ icon.svg, robots.ts, not-found.tsx
 │  │  ├─ src/components/      UI pieces: ring, auth/, layout/, admin/
 │  │  ├─ src/lib/             auth, session (requireUser/Member/Admin), tokens, dates, api
 │  │  ├─ src/db/              Connection + schema/ (one file per table group)
-│  │  ├─ src/server/services/ membership, invite, password-reset, tracking (no HTTP here)
-│  │  ├─ scripts/             create-admin, secure-tables
+│  │  ├─ src/server/services/ membership, invite, password-reset, tracking, food, scan, activity
+│  │  ├─ scripts/             create-admin, secure-tables, seed-foods
 │  │  ├─ drizzle/             Migrations (generated, committed)
 │  │  ├─ next.config.ts       Security headers; compiles packages/shared
 │  │  └─ netlify.toml         Netlify build settings

@@ -52,6 +52,13 @@ export default async function SettingsPage() {
         </section>
       )}
 
+      <Link
+        href="/settings/foods"
+        className="mt-4 flex min-h-14 items-center justify-between rounded-3xl border border-edge bg-panel px-5 font-semibold"
+      >
+        My foods <span aria-hidden="true">→</span>
+      </Link>
+
       {profile?.weighInFrequency === "none" && (
         <section className="mt-4 rounded-3xl border border-edge bg-panel p-5">
           <p className="font-bold">Log a weight</p>
