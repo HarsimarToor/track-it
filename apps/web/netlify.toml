@@ -1,0 +1,8 @@
+# Netlify reads this from the package directory (apps/web).
+# The build runs from the repository root, so pnpm sees the whole workspace.
+[build]
+  command = "pnpm --filter @track-it/web build"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "22"

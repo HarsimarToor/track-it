@@ -1,0 +1,5 @@
+# One repository, several projects. pnpm links them together, so apps/web can
+# import from packages/shared as if it were a package from npm.
+packages:
+  - "apps/*"
+  - "packages/*"

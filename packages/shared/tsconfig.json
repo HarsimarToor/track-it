@@ -1,0 +1,17 @@
+{
+  // Shared code must run anywhere (website, server, phone app), so no DOM
+  // or Node types here: only plain TypeScript.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src", "tests"]
+}

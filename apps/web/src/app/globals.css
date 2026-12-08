@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/*
+ * TRACK IT design tokens. Dark first: most logging happens on a phone,
+ * often early morning or late at night.
+ * Each --color-* becomes Tailwind classes: bg-night, text-flame, border-edge…
+ */
+@theme {
+  --color-night: #0b0c0f; /* app background */
+  --color-panel: #15171c; /* cards */
+  --color-edge: #262a31; /* borders */
+  --color-soft: #9aa1ad; /* secondary text */
+  --color-chalk: #f4f5f7; /* main text */
+  --color-flame: #ff6a2b; /* accent: streaks, main buttons */
+  --color-flame-ink: #1f0a00; /* text on flame */
+  --color-water: #38a8ff; /* water ring */
+  --color-protein: #b48cff; /* protein ring */
+  --color-kcal: #ffc23d; /* calories ring */
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Headings: the same font, wider, for a bold sporty look. */
+@utility font-display {
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+}
+
+html {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
