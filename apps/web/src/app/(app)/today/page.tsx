@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { requireUser } from "@/lib/session";
+import { requireMember } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Today" };
 
 export default async function TodayPage() {
-  const user = await requireUser();
+  const { user } = await requireMember();
   const firstName = user.name.split(" ")[0];
 
   return (

@@ -18,3 +18,8 @@
 | 2026-12-08 | Every new account is refused by a database hook unless it's the admin (1A) or has a valid invite (1B) | Invite-only, enforced on the server, not just hidden in the UI |
 | 2026-12-08 | Membership rules (active / grace / expired / cancelled, extending) live in packages/shared with tests | The website, API and phone app must agree on who has access |
 | 2026-12-08 | `pnpm db:secure` turns on Row Level Security for every table, after each migration | Supabase's public API can never read members' data |
+| 2026-12-08 | Invite and reset tokens: 256-bit random, only the SHA-256 hash stored; invites last 7 days, resets 24 hours, both single-use | A leaked table can't be turned into working links; long enough to send on Messenger |
+| 2026-12-08 | Accepting an invite marks it "accepting" for 2 minutes; the sign-up hook only allows that email in that window | Better Auth's public sign-up URL can't be used to sneak in, even with an invited email |
+| 2026-12-08 | Member-facing writes go through /api/v1 (accept invite, reset password); admin uses Server Actions | The phone app needs the API; the admin is web-only |
+| 2026-12-08 | Membership checked on every member screen (layout) and API call; revoking works on the next request | No stale access, no cache to clear |
+| 2026-12-08 | Payments recorded by hand (amount, GCash/Maya/cash, reference) and add 30 days | Real revenue numbers now; PayMongo rows slot into the same table later |

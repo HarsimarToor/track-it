@@ -2,7 +2,7 @@
 
 A members-only, mobile-first tracker for building muscle: food (with nutrition-label scanning), water, morning weight, workouts and a daily streak, plus an admin page for the coach.
 
-**Status:** Phase 1A (login). Next: Phase 1B (invites and memberships).
+**Status:** Phase 1B (invites and memberships). Next: Phase 2 (onboarding and the Today screen).
 
 ## Run it
 
