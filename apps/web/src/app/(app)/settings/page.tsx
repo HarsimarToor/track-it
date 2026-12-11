@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP } from "@track-it/shared";
+import { DeleteAccount } from "@/components/auth/delete-account";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { LogWeightForm } from "@/components/today/log-weight-form";
 import { formatDate } from "@/lib/dates";
@@ -37,7 +38,9 @@ export default async function SettingsPage() {
 
       {profile && (
         <section className="mt-4 rounded-3xl border border-edge bg-panel p-5">
-          <p className="text-sm text-soft">Daily targets</p>
+          <p className="text-sm text-soft">
+            Daily targets{profile.targetsByCoach && <span className="text-flame"> · set by your coach</span>}
+          </p>
           <p className="mt-1 font-bold">
             {profile.kcalTarget.toLocaleString("en-PH")} kcal · {profile.proteinTargetG} g protein ·{" "}
             {(profile.waterGoalMl / 1000).toFixed(1)} L water
@@ -88,6 +91,13 @@ export default async function SettingsPage() {
       )}
 
       <SignOutButton className="mt-4 min-h-14 w-full rounded-3xl border border-edge bg-panel px-5 text-left font-semibold text-red-400" />
+
+      <p className="mt-6 text-center text-sm text-soft">
+        <Link href="/privacy" className="underline">
+          Privacy and terms
+        </Link>
+      </p>
+      {!user.isAdmin && <DeleteAccount />}
     </>
   );
 }

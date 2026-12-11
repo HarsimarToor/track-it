@@ -13,12 +13,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endOfManilaDay } from "@/lib/dates";
 import { requireAdmin } from "@/lib/session";
-import { addNote, deleteNote } from "@/server/services/coach.service";
+import { deleteAccount } from "@/server/services/account.service";
+import { addNote, deleteNote, resetToFormulaTargets, setTargets } from "@/server/services/coach.service";
 import { cancelInvite, createInvite } from "@/server/services/invite.service";
 import { makeFree, recordPayment, setRevoked } from "@/server/services/membership.service";
 import { createResetLink } from "@/server/services/password-reset.service";
 import { coachNoteSchema } from "@track-it/shared";
-import { freeSchema, inviteSchema, paymentSchema } from "@/server/validation/admin";
+import { freeSchema, inviteSchema, paymentSchema, targetsSchema } from "@/server/validation/admin";
 
 export type LinkState = { link?: string; note?: string; error?: string; existingUserId?: string };
 
@@ -114,4 +115,31 @@ export async function deleteNoteAction(formData: FormData) {
   const userId = String(formData.get("userId"));
   await deleteNote(userId, String(formData.get("noteId")));
   back(userId, "note_deleted");
+}
+
+// ── Targets and account ─────────────────────────────────────────────────
+
+export async function setTargetsAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId"));
+  const parsed = targetsSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) back(userId, "bad_targets");
+  await setTargets(userId, parsed.data);
+  back(userId, "targets_saved");
+}
+
+export async function resetTargetsAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId"));
+  await resetToFormulaTargets(userId);
+  back(userId, "targets_reset");
+}
+
+export async function deleteMemberAction(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId"));
+  if (formData.get("confirm") !== "DELETE") back(userId, "bad_delete");
+  if (!(await deleteAccount(userId))) back(userId, "bad_delete");
+  revalidatePath("/admin", "layout");
+  redirect("/admin?notice=member_deleted");
 }

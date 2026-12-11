@@ -9,6 +9,11 @@ const notices: Record<string, { text: string; bad?: boolean }> = {
   note_saved: { text: "Note saved." },
   note_deleted: { text: "Note deleted." },
   bad_note: { text: "Write something first.", bad: true },
+  targets_saved: { text: "Targets saved. They see them on Today right away, and updating their stats won't change them." },
+  targets_reset: { text: "Back to the formula: targets recalculated from their stats and latest weight." },
+  bad_targets: { text: "Check the numbers (1,000–6,000 kcal, 30–400 g protein, 1,000–6,000 ml water).", bad: true },
+  member_deleted: { text: "Member and all their data deleted." },
+  bad_delete: { text: "Type DELETE to confirm. Nothing was deleted.", bad: true },
 };
 
 /** One-line message after an action, from ?notice=… in the URL. */

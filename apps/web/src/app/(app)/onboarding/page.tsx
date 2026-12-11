@@ -13,6 +13,11 @@ export default async function OnboardingPage() {
   return (
     <OnboardingFlow
       editing={Boolean(profile)}
+      coachTargets={
+        profile?.targetsByCoach
+          ? { kcal: profile.kcalTarget, proteinG: profile.proteinTargetG, waterMl: profile.waterGoalMl }
+          : undefined
+      }
       initial={
         profile
           ? {

@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "targets_by_coach" boolean DEFAULT false NOT NULL;

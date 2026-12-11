@@ -82,7 +82,11 @@ export default function LandingPage() {
         © {new Date().getFullYear()} {APP.name} · by{" "}
         <a href={APP.coachUrl} className="underline">
           Fit with Simar
-        </a>
+        </a>{" "}
+        ·{" "}
+        <Link href="/privacy" className="underline">
+          Privacy and terms
+        </Link>
       </footer>
     </main>
   );

@@ -43,6 +43,13 @@
       "when": 1796719745962,
       "tag": "0005_supreme_wind_dancer",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796953369220,
+      "tag": "0006_lame_reaper",
+      "breakpoints": true
     }
   ]
 }

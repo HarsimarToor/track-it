@@ -28,3 +28,10 @@ export const paymentSchema = z.object({
 });
 
 export const freeSchema = z.object({ freeUntil: isoDate.optional().or(z.literal("")) });
+
+/** Targets the coach sets by hand (sane ranges, so a typo can't save 30,000 kcal). */
+export const targetsSchema = z.object({
+  kcal: z.coerce.number().int().min(1000, "At least 1,000 kcal").max(6000, "At most 6,000 kcal"),
+  proteinG: z.coerce.number().int().min(30, "At least 30 g").max(400, "At most 400 g"),
+  waterMl: z.coerce.number().int().min(1000, "At least 1,000 ml").max(6000, "At most 6,000 ml"),
+});

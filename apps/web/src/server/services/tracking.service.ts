@@ -70,14 +70,29 @@ export async function saveProfile(userId: string, input: OnboardingInput, now = 
   };
   const today = localDate(now, timezone);
 
+  // If the coach set the targets by hand, new stats don't overwrite them.
+  const existing = await getProfile(userId);
+  const keepCoachTargets = existing?.targetsByCoach === true;
+  const update =
+    keepCoachTargets && existing
+      ? {
+          ...values,
+          kcalTarget: existing.kcalTarget,
+          proteinTargetG: existing.proteinTargetG,
+          waterGoalMl: existing.waterGoalMl,
+        }
+      : values;
+
   await getDb().transaction(async (tx) => {
     await tx
       .insert(profiles)
       .values({ userId, ...values })
-      .onConflictDoUpdate({ target: profiles.userId, set: values });
+      .onConflictDoUpdate({ target: profiles.userId, set: update });
     await saveWeighIn(tx, userId, today, input.weightKg);
   });
-  return targets;
+  return keepCoachTargets && existing
+    ? { ...targets, kcal: existing.kcalTarget, proteinG: existing.proteinTargetG, waterMl: existing.waterGoalMl }
+    : targets;
 }
 
 async function saveWeighIn(tx: Db | Tx, userId: string, date: IsoDate, weightKg: number) {
@@ -166,9 +181,10 @@ export async function getDay(userId: string, profile: Profile, date: IsoDate) {
       average: trend.average,
       weeklyChange: trend.weeklyChange,
     },
+    // The streak is always counted up to the real today, even when viewing a past day.
     streak: calculateStreak(
       activeDays.map((d) => d.date),
-      date,
+      todayFor(profile),
     ),
   };
 }

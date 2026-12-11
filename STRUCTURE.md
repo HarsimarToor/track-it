@@ -8,7 +8,8 @@ track-it/
 │  │  │  ├─ page.tsx          Landing page "/"
 │  │  │  ├─ (auth)/           sign-in/, join/[token]/ (invite), reset/[token]/
 │  │  │  ├─ (app)/            Member screens + tab bar: today/, workouts/, progress/, settings/, onboarding/
-│  │  │  ├─ renew/            Shown when a membership has ended or was revoked
+│  │  │  ├─ renew/            Shown when a membership has ended or was revoked (renew, or delete account)
+│  │  │  ├─ privacy/          Public privacy and terms page
 │  │  │  ├─ admin/            Only you: members, invite, members/[id], actions.ts
 │  │  │  ├─ api/auth/         Better Auth (sign in, sign out, session)
 │  │  │  ├─ api/v1/           me, profile, days/[date], water-logs, weigh-ins, foods, food-logs, scan,
@@ -21,7 +22,7 @@ track-it/
 │  │  ├─ src/lib/             auth, session (requireUser/Member/Admin), tokens, dates, api
 │  │  ├─ src/db/              Connection + schema/ (one file per table group)
 │  │  ├─ src/server/services/ membership, invite, password-reset, tracking, food, scan, activity,
-│  │  │                       workout, progress, coach
+│  │  │                       workout, progress, coach (notes, targets), account (delete)
 │  │  ├─ scripts/             create-admin, secure-tables, seed-foods
 │  │  ├─ drizzle/             Migrations (generated, committed)
 │  │  ├─ next.config.ts       Security headers; compiles packages/shared

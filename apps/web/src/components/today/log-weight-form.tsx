@@ -4,7 +4,16 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 
 /** A weight box + Save. Used on Today and, for members without a scale, in Settings. */
-export function LogWeightForm({ initial, onSaved }: { initial?: number | null; onSaved?: () => void }) {
+export function LogWeightForm({
+  initial,
+  onSaved,
+  date,
+}: {
+  initial?: number | null;
+  onSaved?: () => void;
+  /** Leave out for today. */
+  date?: string;
+}) {
   const router = useRouter();
   const [value, setValue] = useState(initial ? String(initial) : "");
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +29,7 @@ export function LogWeightForm({ initial, onSaved }: { initial?: number | null; o
       const response = await fetch("/api/v1/weigh-ins", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ weightKg }),
+        body: JSON.stringify({ weightKg, date }),
       }).catch(() => null);
       if (!response?.ok) return setError("Couldn't save. Try again.");
       setSaved(true);

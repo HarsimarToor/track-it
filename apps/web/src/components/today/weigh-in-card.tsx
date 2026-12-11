@@ -5,7 +5,7 @@ import { rateAdvice, type Goal } from "@track-it/shared";
 import type { Day } from "@/server/services/tracking.service";
 import { LogWeightForm } from "./log-weight-form";
 
-type Props = { weight: Day["weight"]; goal: Goal; goalWeightKg: number };
+type Props = { weight: Day["weight"]; goal: Goal; goalWeightKg: number; date: string; isToday: boolean };
 
 const shortDate = (iso: string) =>
   new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
@@ -16,9 +16,10 @@ const shortDate = (iso: string) =>
  *   weekly → shows the last weight and when the next one is due, asks when it is
  * (Members without a scale don't see this card; Today leaves it out.)
  */
-export function WeighInCard({ weight, goal, goalWeightKg }: Props) {
+export function WeighInCard({ weight, goal, goalWeightKg, date, isToday }: Props) {
   const [editing, setEditing] = useState(false);
-  const showForm = weight.due || editing;
+  // On a past day without a weight, offer the box so it can be filled in.
+  const showForm = weight.due || editing || (!isToday && weight.today === null);
 
   let prompt = "Weigh in each morning, after the toilet and before eating.";
   if (weight.frequency === "weekly") {
@@ -39,11 +40,13 @@ export function WeighInCard({ weight, goal, goalWeightKg }: Props) {
       {weight.last && !showForm && (
         <button type="button" onClick={() => setEditing(true)} className="mt-2 text-left">
           <span className="font-display text-4xl font-extrabold">{weight.last.weightKg}</span>
-          <span className="ml-1 text-soft">kg {weight.today !== null ? "today" : `on ${shortDate(weight.last.date)}`}</span>
+          <span className="ml-1 text-soft">
+            kg {weight.today !== null ? (isToday ? "today" : "this day") : `on ${shortDate(weight.last.date)}`}
+          </span>
           <span className="block text-xs text-soft underline">{weight.today !== null ? "Edit" : "Log a new weight"}</span>
         </button>
       )}
-      {showForm && <LogWeightForm initial={weight.today} onSaved={() => setEditing(false)} />}
+      {showForm && <LogWeightForm initial={weight.today} date={date} onSaved={() => setEditing(false)} />}
 
       <div className="mt-4 border-t border-edge pt-3 text-sm">
         {weight.frequency === "daily" && weight.average !== null && (

@@ -41,27 +41,16 @@ const RETRYABLE = new Set([429, 500, 503, 504]);
  * If the first is overloaded ("high demand"), the next one is tried, so a
  * busy model at Google doesn't break scanning for members.
  */
-export async function readNutritionLabel(
-  image: Buffer,
-  mimeType: string,
-): Promise<ScanResult | null> {
+export async function readNutritionLabel(image: Buffer, mimeType: string): Promise<ScanResult | null> {
   const key = process.env.GEMINI_API_KEY;
   const models = (process.env.GEMINI_MODEL ?? "")
     .split(",")
     .map((m) => m.trim())
     .filter(Boolean);
-  if (!key || models.length === 0)
-    throw new ScanUnavailableError("Set GEMINI_API_KEY and GEMINI_MODEL.");
+  if (!key || models.length === 0) throw new ScanUnavailableError("Set GEMINI_API_KEY and GEMINI_MODEL.");
 
   const body = JSON.stringify({
-    contents: [
-      {
-        parts: [
-          { inlineData: { mimeType, data: image.toString("base64") } },
-          { text: PROMPT },
-        ],
-      },
-    ],
+    contents: [{ parts: [{ inlineData: { mimeType, data: image.toString("base64") } }, { text: PROMPT }] }],
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: RESPONSE_SCHEMA,
@@ -78,8 +67,7 @@ export async function readNutritionLabel(
   for (const model of models) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       const timeLeft = deadline - Date.now();
-      if (timeLeft < 3_000)
-        throw new ScanUnavailableError(`Out of time (last: ${last})`);
+      if (timeLeft < 3_000) throw new ScanUnavailableError(`Out of time (last: ${last})`);
 
       let response: Response;
       try {
@@ -87,10 +75,7 @@ export async function readNutritionLabel(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": key,
-            },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
             body,
             signal: AbortSignal.timeout(Math.min(timeLeft, 15_000)),
           },
@@ -105,21 +90,15 @@ export async function readNutritionLabel(
       if (response.ok) return parseAnswer(await response.json());
 
       last = `${model} answered ${response.status}`;
-      console.error(
-        `Gemini error ${response.status} (${model}, try ${attempt})`,
-        await response.text(),
-      );
+      console.error(`Gemini error ${response.status} (${model}, try ${attempt})`, await response.text());
       if (!RETRYABLE.has(response.status)) throw new ScanUnavailableError(last);
-      if (attempt === 1)
-        await new Promise((resolve) => setTimeout(resolve, 1_500));
+      if (attempt === 1) await new Promise((resolve) => setTimeout(resolve, 1_500));
     }
   }
   throw new ScanUnavailableError(`Every model was busy (last: ${last})`);
 }
 
-function parseAnswer(data: {
-  candidates?: { content?: { parts?: { text?: string }[] } }[];
-}): ScanResult | null {
+function parseAnswer(data: { candidates?: { content?: { parts?: { text?: string }[] } }[] }): ScanResult | null {
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) return null;
 

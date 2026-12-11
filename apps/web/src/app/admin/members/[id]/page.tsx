@@ -10,7 +10,16 @@ import { card, field } from "@/components/admin/ui";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { getCoachView } from "@/server/services/coach.service";
 import { getMemberDetail } from "@/server/services/membership.service";
-import { addNoteAction, deleteNoteAction, makeFreeAction, recordPaymentAction, setRevokedAction } from "../../actions";
+import {
+  addNoteAction,
+  deleteMemberAction,
+  deleteNoteAction,
+  makeFreeAction,
+  recordPaymentAction,
+  resetTargetsAction,
+  setRevokedAction,
+  setTargetsAction,
+} from "../../actions";
 
 export const metadata: Metadata = { title: "Member" };
 
@@ -105,6 +114,38 @@ export default async function MemberPage({
                   </table>
                 </div>
                 <p className="mt-2 text-xs text-soft">Green = within 10% of their target.</p>
+
+                <form action={setTargetsAction} className="mt-4 rounded-2xl bg-night p-4">
+                  <input type="hidden" name="userId" value={user.id} />
+                  <p className="text-sm font-semibold">
+                    Their targets{" "}
+                    <span className="font-normal text-soft">
+                      {coach.profile.targetsByCoach ? "(set by you)" : "(from the formula)"}
+                    </span>
+                  </p>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    <label className="text-xs font-semibold text-soft">
+                      kcal
+                      <input name="kcal" type="number" inputMode="numeric" defaultValue={coach.profile.kcalTarget} className={field} />
+                    </label>
+                    <label className="text-xs font-semibold text-soft">
+                      Protein (g)
+                      <input name="proteinG" type="number" inputMode="numeric" defaultValue={coach.profile.proteinTargetG} className={field} />
+                    </label>
+                    <label className="text-xs font-semibold text-soft">
+                      Water (ml)
+                      <input name="waterMl" type="number" inputMode="numeric" defaultValue={coach.profile.waterGoalMl} className={field} />
+                    </label>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <SubmitButton question={`Set ${user.name}'s targets to these numbers?`}>Save targets</SubmitButton>
+                    {coach.profile.targetsByCoach && (
+                      <SubmitButton variant="plain" formAction={resetTargetsAction} question="Recalculate from their stats with the formula?">
+                        Use the formula again
+                      </SubmitButton>
+                    )}
+                  </div>
+                </form>
                 {coach.workouts.length > 0 && (
                   <ul className="mt-3 space-y-1 text-sm">
                     {coach.workouts.map((w) => (
@@ -232,6 +273,24 @@ export default async function MemberPage({
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="mt-4 rounded-3xl border border-red-400/40 bg-panel p-5">
+            <h2 className="font-bold text-red-300">Delete member</h2>
+            <p className="mt-1 text-sm text-soft">
+              Deletes their account and everything they logged, payments and your notes included. For when they ask
+              you to, or a test account. Can&apos;t be undone.
+            </p>
+            <form action={deleteMemberAction} className="mt-3 flex flex-wrap items-end gap-2">
+              <input type="hidden" name="userId" value={user.id} />
+              <label className="block flex-1 text-sm font-semibold">
+                Type DELETE
+                <input name="confirm" autoComplete="off" className={field} />
+              </label>
+              <SubmitButton variant="danger" question={`Delete ${user.name} and all their data for good?`}>
+                Delete
+              </SubmitButton>
+            </form>
           </section>
         </>
       )}

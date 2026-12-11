@@ -211,7 +211,7 @@ function ExercisePicker({ onClose, onPick }: { onClose: () => void; onPick: (exe
         aria-modal="true"
         aria-label="Pick an exercise"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-edge bg-panel px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-edge bg-panel px-5 pt-3 pb-[max(5rem,env(safe-area-inset-bottom))]"
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-edge" />
         <div className="flex items-center justify-between">

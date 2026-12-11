@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { APP, hasAccess } from "@track-it/shared";
+import { DeleteAccount } from "@/components/auth/delete-account";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { formatDate } from "@/lib/dates";
 import { getAccess, requireUser } from "@/lib/session";
@@ -41,6 +42,7 @@ export default async function RenewPage() {
         Contact Simar
       </a>
       <SignOutButton className="mt-4 min-h-12 font-semibold text-soft" />
+      <DeleteAccount />
     </main>
   );
 }

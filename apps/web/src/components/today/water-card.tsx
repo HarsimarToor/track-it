@@ -5,13 +5,20 @@ import { useState, useTransition } from "react";
 import { formatWater } from "@track-it/shared";
 import { Ring } from "@/components/ring";
 
-type Props = { totalMl: number; goalMl: number; lastEntryId: string | null; entries: number };
+type Props = {
+  totalMl: number;
+  goalMl: number;
+  lastEntryId: string | null;
+  entries: number;
+  /** The day being logged (today, or a past day picked on Today). */
+  date: string;
+};
 
 /**
  * Water: one tap adds a glass. The ring fills instantly (optimistic) while
  * the request saves in the background; if it fails, it goes back down.
  */
-export function WaterCard({ totalMl, goalMl, lastEntryId, entries }: Props) {
+export function WaterCard({ totalMl, goalMl, lastEntryId, entries, date }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   // Amount added on this screen that the server hasn't confirmed yet.
@@ -33,7 +40,7 @@ export function WaterCard({ totalMl, goalMl, lastEntryId, entries }: Props) {
       const response = await fetch("/api/v1/water-logs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amountMl }),
+        body: JSON.stringify({ amountMl, date }),
       }).catch(() => null);
       if (!response?.ok) {
         setAdded((a) => a - amountMl);

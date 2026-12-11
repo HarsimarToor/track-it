@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { createContext, useContext, useEffect, useState, type FormEvent } from "react";
 import { formatAmount, LIMITS, portion, type FoodUnit, type ScanResult } from "@track-it/shared";
 import { shrinkImage } from "@/lib/shrink-image";
 
@@ -18,6 +18,9 @@ type Food = {
 };
 
 type Tab = "foods" | "quick" | "scan";
+
+/** The day being logged; every tab adds it to what it saves. */
+const LogDate = createContext<string | undefined>(undefined);
 
 const field =
   "mt-1 block min-h-12 w-full rounded-xl border-2 border-edge bg-night px-3 text-base text-chalk outline-none focus:border-flame";
@@ -39,7 +42,7 @@ async function postJson(url: string, body: unknown) {
  *   Quick add just a name, calories and protein
  *   Scan      photo of the nutrition label → Gemini fills it in → check → Log
  */
-export function LogFoodSheet() {
+export function LogFoodSheet({ date }: { date: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("foods");
@@ -76,7 +79,7 @@ export function LogFoodSheet() {
             aria-modal="true"
             aria-label="Log food"
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-edge bg-panel px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+            className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-edge bg-panel px-5 pt-3 pb-[max(5rem,env(safe-area-inset-bottom))]"
           >
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-edge" />
             <div className="flex items-center justify-between">
@@ -106,11 +109,13 @@ export function LogFoodSheet() {
               ))}
             </div>
 
-            <div className="mt-4">
-              {tab === "foods" && <FoodsTab onLogged={done} />}
-              {tab === "quick" && <QuickTab onLogged={done} />}
-              {tab === "scan" && <ScanTab onLogged={done} />}
-            </div>
+            <LogDate.Provider value={date}>
+              <div className="mt-4">
+                {tab === "foods" && <FoodsTab onLogged={done} />}
+                {tab === "quick" && <QuickTab onLogged={done} />}
+                {tab === "scan" && <ScanTab onLogged={done} />}
+              </div>
+            </LogDate.Provider>
           </div>
         </div>
       )}
@@ -182,6 +187,7 @@ function FoodsTab({ onLogged }: { onLogged: () => void }) {
 }
 
 function AmountStep({ food, onBack, onLogged }: { food: Food; onBack: () => void; onLogged: () => void }) {
+  const date = useContext(LogDate);
   const [amount, setAmount] = useState(String(food.amount));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -193,7 +199,7 @@ function AmountStep({ food, onBack, onLogged }: { food: Food; onBack: () => void
   async function log() {
     if (!valid) return setError("Enter an amount.");
     setBusy(true);
-    const { ok, data } = await postJson("/api/v1/food-logs", { foodId: food.id, amount: value });
+    const { ok, data } = await postJson("/api/v1/food-logs", { foodId: food.id, amount: value, date });
     if (!ok) {
       setError(data.error ?? data.errors?.amount ?? "Couldn't save. Try again.");
       setBusy(false);
@@ -326,6 +332,7 @@ function NewFoodForm({
 // ── Quick add: just the totals ─────────────────────────────────────────
 
 function QuickTab({ onLogged }: { onLogged: () => void }) {
+  const date = useContext(LogDate);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -337,6 +344,7 @@ function QuickTab({ onLogged }: { onLogged: () => void }) {
       name: form.get("name"),
       kcal: form.get("kcal"),
       proteinG: form.get("proteinG") || 0,
+      date,
     });
     if (!ok) {
       setBusy(false);
@@ -373,6 +381,7 @@ function QuickTab({ onLogged }: { onLogged: () => void }) {
 // ── Scan: photo → Gemini → check → log ─────────────────────────────────
 
 function ScanTab({ onLogged }: { onLogged: () => void }) {
+  const date = useContext(LogDate);
   const [state, setState] = useState<"idle" | "reading" | "result">("idle");
   const [result, setResult] = useState<ScanResult | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -419,7 +428,7 @@ function ScanTab({ onLogged }: { onLogged: () => void }) {
       setBusy(false);
       return setError(Object.values(created.data.errors ?? {})[0] as string ?? "Check the numbers.");
     }
-    const logged = await postJson("/api/v1/food-logs", { foodId: created.data.food.id, amount });
+    const logged = await postJson("/api/v1/food-logs", { foodId: created.data.food.id, amount, date });
     if (!logged.ok) {
       setBusy(false);
       return setError(logged.data.errors?.amount ?? "Saved to My foods, but couldn't log it. Try from Foods.");

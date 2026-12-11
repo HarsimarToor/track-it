@@ -1,4 +1,5 @@
 import {
+  boolean,
   date,
   index,
   integer,
@@ -35,6 +36,8 @@ export const profiles = pgTable("profiles", {
   kcalTarget: integer("kcal_target").notNull(),
   proteinTargetG: integer("protein_target_g").notNull(),
   waterGoalMl: integer("water_goal_ml").notNull(),
+  /** true once the coach set the targets by hand: updating stats no longer overwrites them. */
+  targetsByCoach: boolean("targets_by_coach").notNull().default(false),
   /** IANA name, e.g. "Asia/Manila". Decides which day a log belongs to. */
   timezone: text("timezone").notNull().default("Asia/Manila"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

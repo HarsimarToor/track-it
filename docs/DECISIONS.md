@@ -40,4 +40,9 @@
 | 2026-12-08 | Coach view shows the last 14 days in one table, with private coach notes | Everything needed for a check-in call on one screen |
 | 2026-12-08 | Instant feedback: loading skeletons (loading.tsx) and the tapped tab lights up at once | A tap must always visibly register, even on slow mobile data |
 | 2026-12-08 | Session cookie cache (5 min) + per-request caching of the profile | Fewer database round trips per screen; membership still checked live |
-| 2026-12-08 | Netlify Functions region must match the database (Singapore) | Every query crossing the Pacific added ~0.2 s; a screen makes several |
+| 2026-12-08 | Netlify Functions region must match the database (moved the database to US East, Ohio, since Free locks the region) | Every query crossing the Pacific added ~0.2 s; a screen makes several |
+| 2026-12-11 | Past days through `/today?date=`, up to 7 days back | Same screen logs everything; older days refused so history can't be rewritten |
+| 2026-12-11 | Coach-set targets carry a `targets_by_coach` flag | Updating stats would otherwise overwrite the coach's numbers; "Use the formula again" clears it |
+| 2026-12-11 | Delete account = delete the user row, database cascades the rest | One delete removes everything; the admin can't be deleted from the app |
+| 2026-12-11 | Delete also offered on the renew screen | Right to erasure (Data Privacy Act) doesn't depend on paying |
+| 2026-12-11 | One plain-words `/privacy` page for privacy and terms | Linked from the landing footer, the join checkbox and Settings |

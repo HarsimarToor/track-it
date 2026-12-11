@@ -8,6 +8,8 @@ type Props = {
   /** Asked before submitting; leave out for harmless actions. */
   question?: string;
   variant?: "primary" | "danger" | "plain";
+  /** Runs a different server action than the form's own (a second button in the same form). */
+  formAction?: (formData: FormData) => void | Promise<void>;
 };
 
 const styles = {
@@ -17,11 +19,12 @@ const styles = {
 };
 
 /** Submit button for admin forms: "are you sure?" for risky actions, "Working…" while it runs. */
-export function SubmitButton({ children, question, variant = "primary" }: Props) {
+export function SubmitButton({ children, question, variant = "primary", formAction }: Props) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
+      formAction={formAction}
       disabled={pending}
       onClick={(event) => {
         if (question && !window.confirm(question)) event.preventDefault();

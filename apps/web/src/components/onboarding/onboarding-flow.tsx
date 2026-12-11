@@ -48,7 +48,18 @@ const goalText: Record<Goal, string> = {
  * The preview uses the same calculateTargets() as the server, from
  * packages/shared, so the numbers you see are the numbers saved.
  */
-export function OnboardingFlow({ initial, editing }: { initial?: Values; editing: boolean }) {
+type CoachTargets = { kcal: number; proteinG: number; waterMl: number };
+
+export function OnboardingFlow({
+  initial,
+  editing,
+  coachTargets,
+}: {
+  initial?: Values;
+  editing: boolean;
+  /** Set when the coach chose the targets by hand: shown instead of the formula's. */
+  coachTargets?: CoachTargets;
+}) {
   const router = useRouter();
   const [values, setValues] = useState<Values>(initial ?? empty);
   const [step, setStep] = useState(0);
@@ -194,7 +205,9 @@ export function OnboardingFlow({ initial, editing }: { initial?: Values; editing
         </section>
       )}
 
-      {step === 2 && parsed.success && <TargetsStep data={parsed.data} saving={saving} onBack={() => setStep(1)} onSave={save} />}
+      {step === 2 && parsed.success && (
+        <TargetsStep data={parsed.data} coachTargets={coachTargets} saving={saving} onBack={() => setStep(1)} onSave={save} />
+      )}
       {error("form")}
     </>
   );
@@ -202,19 +215,26 @@ export function OnboardingFlow({ initial, editing }: { initial?: Values; editing
 
 function TargetsStep({
   data,
+  coachTargets,
   saving,
   onBack,
   onSave,
 }: {
   data: { sex: "male" | "female"; birthYear: number; heightCm: number; weightKg: number; goalWeightKg: number; trainingDays: number };
 
+  coachTargets?: CoachTargets;
   saving: boolean;
   onBack: () => void;
   onSave: () => void;
 }) {
-  const t = calculateTargets({ ...data, age: ageFrom(data.birthYear) });
+  const formula = calculateTargets({ ...data, age: ageFrom(data.birthYear) });
+  const t = coachTargets ? { ...formula, kcal: coachTargets.kcal, proteinG: coachTargets.proteinG, waterMl: coachTargets.waterMl } : formula;
   const rows = [
-    { label: "Calories", value: `${t.kcal.toLocaleString("en-PH")} kcal`, why: `You burn about ${t.maintenanceKcal.toLocaleString("en-PH")} a day. ${goalText[t.goal]}` },
+    {
+      label: "Calories",
+      value: `${t.kcal.toLocaleString("en-PH")} kcal`,
+      why: coachTargets ? "Set by your coach." : `You burn about ${t.maintenanceKcal.toLocaleString("en-PH")} a day. ${goalText[t.goal]}`,
+    },
     { label: "Protein", value: `${t.proteinG} g`, why: `About ${t.goal === "lose" ? "2.2" : "2"} g per kg of bodyweight, to build and keep muscle.` },
     { label: "Water", value: `${(t.waterMl / 1000).toFixed(1)} L`, why: "About 35 ml per kg. More on hot days and training days." },
   ];
@@ -222,6 +242,12 @@ function TargetsStep({
   return (
     <section className="mt-8 space-y-4">
       <h1 className="font-display text-3xl font-extrabold">Your daily targets</h1>
+      {coachTargets && (
+        <p className="rounded-2xl bg-flame/10 p-3 text-sm text-flame">
+          Simar set these targets for you, so they stay the same when you update your stats. Ask him if they should
+          change.
+        </p>
+      )}
       <ul className="space-y-3">
         {rows.map((row) => (
           <li key={row.label} className="rounded-3xl border border-edge bg-panel p-5">

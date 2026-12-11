@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { acceptInviteSchema } from "@track-it/shared";
@@ -78,8 +79,11 @@ export function JoinForm({ token, email }: { token: string; email: string }) {
       <label className="flex items-start gap-3 rounded-xl bg-panel p-3 text-sm">
         <input type="checkbox" name="consent" className="mt-0.5 size-5 shrink-0 accent-flame" />
         <span>
-          I agree that Simar, my coach, can see what I log (food, water, weight, workouts) to coach me. Nobody
-          else can.
+          I agree that Simar, my coach, can see what I log (food, water, weight, workouts) to coach me, and to the{" "}
+          <Link href="/privacy" target="_blank" className="font-semibold text-flame underline">
+            privacy and terms
+          </Link>
+          .
         </span>
       </label>
       {error("consent")}
